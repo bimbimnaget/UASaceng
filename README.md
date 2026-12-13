@@ -5,10 +5,12 @@ Proyek UAS: agent CLI dengan hierarki `Tool` (polimorfisme).
 - `Tool.h` : base class abstrak (kontrak: nama, deskripsi, execute)
 - `Kalkulator` : tambah/kurang/kali/bagi
 - `TodoList` : tambah/hapus/selesai/daftar
-- `main.cpp` : demo pemakaian tool lewat `unique_ptr<Tool>`
+- `Agent` : milih Tool lewat keyword matching
+- `ChatUI` : tampilan chat di terminal (user kanan, agent kiri)
+- `main.cpp` : loop chat
 
 Butuh [nlohmann/json](https://github.com/nlohmann/json).
 
 ```
-g++ -std=c++17 main.cpp Kalkulator.cpp TodoList.cpp -o uas.exe
+g++ -std=c++17 main.cpp Agent.cpp ChatUI.cpp Kalkulator.cpp TodoList.cpp -o uas.exe
 ```
