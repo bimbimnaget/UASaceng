@@ -69,7 +69,11 @@ std::string Agent::pakaiTodo(const std::string& input) {
         try { args = {{"aksi", aksi}, {"id", std::stoi(sisa)}}; }
         catch (...) { return "Butuh nomor id, contoh: todo " + aksi + " 1"; }
     } else return "Todo bisa: tambah, hapus, selesai, daftar";
-    return "[todolist] " + t->execute(args);
+    std::string hasil = t->execute(args);
+    while (!hasil.empty() && hasil.back() == '\n') hasil.pop_back();   // buang enter di ujung
+    // Daftar banyak baris: judul di baris sendiri, biar item rata semua
+    if (hasil.find('\n') != std::string::npos) return "[todolist]\n" + hasil;
+    return "[todolist] " + hasil;
 }
 
 std::string Agent::jawab(const std::string& input) {
