@@ -11,7 +11,17 @@
 
 namespace {
 const int W = 640, H = 720;
-const int FONT = 20, LINE = 26, MARGIN = 20, INPUT_H = 56, MAKS_LEBAR = 440;
+const int FONT = 22, LINE = 32, MARGIN = 24, INPUT_H = 60, MAKS_LEBAR = 440;
+const float SPASI = 1.0f;     // jarak antar huruf
+Font gFont;                   // font yang dipakai semua teks
+
+int ukur(const std::string& t, int ukuran) {
+    return static_cast<int>(MeasureTextEx(gFont, t.c_str(), static_cast<float>(ukuran), SPASI).x);
+}
+void tulis(const std::string& t, int x, int y, int ukuran, Color c) {
+    DrawTextEx(gFont, t.c_str(), Vector2{static_cast<float>(x), static_cast<float>(y)},
+               static_cast<float>(ukuran), SPASI, c);
+}
 
 struct Pesan { bool dariUser; std::string teks; };
 
@@ -25,7 +35,7 @@ std::vector<std::string> bungkus(const std::string& teks, int lebarMaks) {
         std::string w, cur;
         while (kata >> w) {
             std::string coba = cur.empty() ? w : cur + " " + w;
-            if (!cur.empty() && MeasureText(coba.c_str(), FONT) > lebarMaks) {
+            if (!cur.empty() && ukur(coba, FONT) > lebarMaks) {
                 hasil.push_back(cur);
                 cur = w;
             } else cur = coba;
@@ -40,6 +50,15 @@ std::vector<std::string> bungkus(const std::string& teks, int lebarMaks) {
 int main() {
     InitWindow(W, H, "Jarmbud Chat");
     SetTargetFPS(60);
+
+    // Coba font Windows yang enak dibaca; kalau nggak ada, pakai font bawaan raylib.
+    const char* kandidat[] = {"C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/arial.ttf",
+                              "C:/Windows/Fonts/calibri.ttf"};
+    gFont = GetFontDefault();
+    for (const char* f : kandidat) {
+        Font ft = LoadFontEx(f, 44, nullptr, 0);   // dimuat 2x lebih besar biar tajam
+        if (ft.texture.id != 0) { gFont = ft; SetTextureFilter(gFont.texture, TEXTURE_FILTER_BILINEAR); break; }
+    }
 
     Agent agent;
     agent.tambahTool(std::make_unique<Kalkulator>());
@@ -95,12 +114,12 @@ int main() {
         for (const auto& b : blok) {
             Color warna = b.user ? HIJAU : CYAN;
             const char* nama = b.user ? "Aceng" : "Jarmbud";
-            int xNama = b.user ? W - MARGIN - MeasureText(nama, 16) : MARGIN;
-            DrawText(nama, xNama, y, 16, warna);
+            int xNama = b.user ? W - MARGIN - ukur(nama, 17) : MARGIN;
+            tulis(nama, xNama, y, 17, warna);
             y += LINE;
             for (const auto& l : b.baris) {
-                int x = b.user ? W - MARGIN - MeasureText(l.c_str(), FONT) : MARGIN;
-                DrawText(l.c_str(), x, y, FONT, PUTIH);
+                int x = b.user ? W - MARGIN - ukur(l, FONT) : MARGIN;
+                tulis(l, x, y, FONT, PUTIH);
                 y += LINE;
             }
             y += 14;
@@ -110,8 +129,8 @@ int main() {
         DrawRectangle(0, H - INPUT_H, W, INPUT_H, PANEL);
         std::string tampil = input;
         if (static_cast<int>(GetTime() * 2) % 2 == 0) tampil += "|";
-        DrawText(input.empty() ? "ketik pesan..." : tampil.c_str(),
-                 MARGIN, H - INPUT_H + 16, FONT, PUTIH);
+        tulis(input.empty() ? "ketik pesan..." : tampil, MARGIN, H - INPUT_H + 16, FONT,
+              input.empty() ? Color{130, 140, 160, 255} : PUTIH);
         EndDrawing();
     }
     CloseWindow();
