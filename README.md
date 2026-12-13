@@ -14,3 +14,8 @@ Butuh [nlohmann/json](https://github.com/nlohmann/json).
 ```
 g++ -std=c++17 main.cpp Agent.cpp ChatUI.cpp Kalkulator.cpp TodoList.cpp -o uas.exe
 ```
+
+## Versi GUI (raylib)
+```
+g++ -std=c++17 main_gui.cpp Agent.cpp Kalkulator.cpp TodoList.cpp -o uas_gui.exe -lraylib -lopengl32 -lgdi32 -lwinmm
+```
