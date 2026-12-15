@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cctype>
 #include <sstream>
+#include <stdexcept>
 
 namespace {
 std::string kecil(std::string s) {
@@ -76,11 +77,69 @@ std::string Agent::pakaiTodo(const std::string& input) {
     return "[todolist] " + hasil;
 }
 
-std::string Agent::jawab(const std::string& input) {
+std::string Agent::jawabKeyword(const std::string& input) {
     std::string in = kecil(input);
     if (in.empty()) return "Ketik sesuatu dong, atau \"bantuan\".";
     if (ada(in, "bantuan") || ada(in, "help")) return bantuan();
     if (in.rfind("todo", 0) == 0) return pakaiTodo(in == kecil(input) ? input : in);
     if (ada(in, "hitung") || ada(in, "berapa")) return pakaiKalkulator(in);
     return "Gw belum ngerti. Ketik \"bantuan\" buat liat yang bisa gw lakuin.";
+}
+
+// ---------- Mode LLM (Gemini) ----------
+
+nlohmann::json Agent::daftarTool() const {
+    nlohmann::json arr = nlohmann::json::array();
+    for (const auto& t : tools_)
+        arr.push_back({{"name", t->nama()}, {"description", t->deskripsi()}, {"parameters", t->skema()}});
+    return arr;
+}
+
+std::string Agent::jawabLLM(const std::string& input) {
+    const std::string sistem =
+        "Kamu Jarmbud, asisten santai berbahasa Indonesia gaul buat mahasiswa Teknik Elektro. "
+        "Jawab singkat. Kalau user minta hitungan atau ngatur todo, WAJIB pakai tool yang tersedia, "
+        "jangan ngitung sendiri. Setelah dapet hasil tool, jelasin ke user dengan bahasa santai.";
+
+    const size_t panjangAwal = riwayat_.size();   // buat rollback kalau gagal di tengah jalan
+    riwayat_.push_back({{"role", "user"}, {"parts", {{{"text", input}}}}});
+    try {
+        const nlohmann::json tools = daftarTool();
+        for (int putaran = 0; putaran < 5; ++putaran) {      // batas biar nggak muter selamanya
+            nlohmann::json content = llm_.generate(sistem, riwayat_, tools);
+            riwayat_.push_back(content);                     // simpan utuh (termasuk thoughtSignature)
+
+            nlohmann::json hasilTool = nlohmann::json::array();
+            std::string teks;
+            for (const auto& part : content.value("parts", nlohmann::json::array())) {
+                if (part.contains("functionCall")) {
+                    const auto& fc = part["functionCall"];
+                    std::string nama = fc.value("name", "");
+                    Tool* t = cari(nama);
+                    std::string out = t ? t->execute(fc.value("args", nlohmann::json::object()))
+                                        : "Error: tool nggak ada: " + nama;
+                    hasilTool.push_back({{"functionResponse",
+                        {{"name", nama}, {"response", {{"result", out}}}}}});
+                } else if (part.contains("text") && !part.value("thought", false)) {
+                    teks += part["text"].get<std::string>();
+                }
+            }
+            if (hasilTool.empty()) return teks.empty() ? "(model diem aja)" : teks;   // selesai
+            riwayat_.push_back({{"role", "user"}, {"parts", hasilTool}});               // kirim hasil tool balik
+        }
+        throw std::runtime_error("kebanyakan putaran tool");
+    } catch (...) {
+        while (riwayat_.size() > panjangAwal) riwayat_.erase(riwayat_.size() - 1);
+        throw;
+    }
+}
+
+std::string Agent::jawab(const std::string& input) {
+    if (input.empty()) return "Ketik sesuatu dong, atau \"bantuan\".";
+    if (!llm_.siap()) return jawabKeyword(input);
+    try {
+        return jawabLLM(input);
+    } catch (const std::exception& e) {
+        return std::string("[offline mode: ") + e.what() + "]\n" + jawabKeyword(input);
+    }
 }

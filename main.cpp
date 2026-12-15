@@ -11,6 +11,8 @@ int main() {
     agent.tambahTool(std::make_unique<Kalkulator>());
     agent.tambahTool(std::make_unique<TodoList>());
 
+    ui.kiri(agent.modeLLM() ? "[Mode LLM: " + agent.namaModel() + "]"
+                            : "[Mode offline: GEMINI_API_KEY belum di-set, pakai keyword matching]");
     ui.kiri("Halo bro! Ketik \"bantuan\" buat liat yang bisa gw lakuin, \"keluar\" buat udahan.");
 
     std::string input;
