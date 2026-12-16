@@ -1,4 +1,5 @@
 #include "Kalkulator.h"
+#include <iomanip>
 #include <sstream>
 
 std::string Kalkulator::nama() const { return "kalkulator"; }
@@ -27,7 +28,8 @@ std::string Kalkulator::execute(const nlohmann::json& args) {
     } else return "Error: op nggak dikenal: " + op;
 
     std::ostringstream out;
-    out << hasil;
+    // Default ostringstream cuma 6 digit (18506784 jadi "1.85068e+07"). 12 digit cukup & nggak ada noise 0.1+0.2.
+    out << std::setprecision(12) << hasil;
     return out.str();
 }
 
