@@ -4,7 +4,7 @@
 std::string Kalkulator::nama() const { return "kalkulator"; }
 
 std::string Kalkulator::deskripsi() const {
-    return "Hitung dua angka. args: op (tambah/kurang/kali/bagi), a, b.";
+    return "WAJIB dipakai untuk SEMUA hitungan angka (tambah, kurang, kali, bagi). Jangan ngitung sendiri. args: op (tambah/kurang/kali/bagi), a, b.";
 }
 
 std::string Kalkulator::execute(const nlohmann::json& args) {

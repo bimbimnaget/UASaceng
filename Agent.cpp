@@ -106,9 +106,14 @@ nlohmann::json Agent::daftarTool() const {
 
 std::string Agent::jawabLLM(const std::string& input) {
     const std::string sistem =
-        "Kamu Jarmbud, asisten santai berbahasa Indonesia gaul buat mahasiswa Teknik Elektro. "
-        "Jawab singkat. Kalau user minta hitungan atau ngatur todo, WAJIB pakai tool yang tersedia, "
-        "jangan ngitung sendiri. Setelah dapet hasil tool, jelasin ke user dengan bahasa santai.";
+        "You are Jarmbud, a casual assistant for an electrical engineering student. "
+        "Reply in casual Indonesian (gaul), short.\n"
+        "STRICT RULES:\n"
+        "1. For ANY arithmetic (add, subtract, multiply, divide), you MUST call the 'kalkulator' tool. "
+        "NEVER compute numbers yourself, even easy ones; your mental math is unreliable.\n"
+        "2. For adding, removing, finishing or listing tasks, you MUST call the 'todolist' tool.\n"
+        "3. After the tool returns, state its result exactly as given, do not change the numbers.\n"
+        "4. Only answer without a tool for casual chat.";
 
     const size_t panjangAwal = riwayat_.size();   // buat rollback kalau gagal di tengah jalan
     riwayat_.push_back({{"role", "user"}, {"content", input}});
