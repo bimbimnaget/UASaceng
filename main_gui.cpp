@@ -1,5 +1,5 @@
 // Versi GUI (raylib): chat user di kanan, Jarmbud di kiri.
-// Compile: g++ -std=c++17 main_gui.cpp Agent.cpp Kalkulator.cpp TodoList.cpp -o uas_gui.exe -lraylib -lopengl32 -lgdi32 -lwinmm
+// Compile: g++ -std=c++17 main_gui.cpp Agent.cpp Kalkulator.cpp TodoList.cpp LLMClient.cpp -o uas_gui.exe -lcurl -lraylib -lopengl32 -lgdi32 -lwinmm
 #include <memory>
 #include <sstream>
 #include <string>

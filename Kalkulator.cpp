@@ -30,3 +30,16 @@ std::string Kalkulator::execute(const nlohmann::json& args) {
     out << hasil;
     return out.str();
 }
+
+nlohmann::json Kalkulator::skema() const {
+    return {
+        {"type", "object"},
+        {"properties", {
+            {"op", {{"type", "string"}, {"enum", {"tambah", "kurang", "kali", "bagi"}},
+                    {"description", "Operasi hitung"}}},
+            {"a", {{"type", "number"}, {"description", "Angka pertama"}}},
+            {"b", {{"type", "number"}, {"description", "Angka kedua"}}}
+        }},
+        {"required", {"op", "a", "b"}}
+    };
+}

@@ -7,4 +7,5 @@ public:
     std::string nama() const override;
     std::string deskripsi() const override;
     std::string execute(const nlohmann::json& args) override;
+    nlohmann::json skema() const override;
 };

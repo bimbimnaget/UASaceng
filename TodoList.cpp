@@ -44,3 +44,16 @@ std::string TodoList::execute(const nlohmann::json& args) {
 
     return "Error: aksi nggak dikenal: " + aksi;
 }
+
+nlohmann::json TodoList::skema() const {
+    return {
+        {"type", "object"},
+        {"properties", {
+            {"aksi", {{"type", "string"}, {"enum", {"tambah", "hapus", "selesai", "daftar"}},
+                      {"description", "Apa yang mau dilakukan di todo list"}}},
+            {"teks", {{"type", "string"}, {"description", "Isi tugas (cuma buat aksi tambah)"}}},
+            {"id", {{"type", "integer"}, {"description", "Nomor tugas (buat hapus/selesai)"}}}
+        }},
+        {"required", {"aksi"}}
+    };
+}
