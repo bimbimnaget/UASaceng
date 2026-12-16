@@ -1,10 +1,11 @@
+// windows.h harus di-include PALING ATAS, sebelum "using namespace std;" (kalau nggak, "byte" jadi ambigu)
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #include "ChatUI.h"
 #include <iostream>
 #include <sstream>
 #include <vector>
-#ifdef _WIN32
-#include <windows.h>
-#endif
 
 using namespace std;
 
