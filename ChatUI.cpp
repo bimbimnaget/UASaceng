@@ -6,6 +6,8 @@
 #include <windows.h>
 #endif
 
+using namespace std;
+
 namespace {
 const char* HIJAU = "\x1b[32m";
 const char* ABU   = "\x1b[36m";
@@ -42,7 +44,6 @@ ChatUI::ChatUI(int lebar) : lebar_(lebar) {
     SetConsoleOutputCP(65001);
 #endif
 
-using namespace std;
 }
 
 void ChatUI::kiri(const string& teks) const {
