@@ -9,32 +9,34 @@
 #include "Kalkulator.h"
 #include "TodoList.h"
 
+using namespace std;
+
 namespace {
 const int W = 640, H = 720;
 const int FONT = 22, LINE = 32, MARGIN = 24, INPUT_H = 60, MAKS_LEBAR = 440;
 const float SPASI = 1.0f;     // jarak antar huruf
 Font gFont;                   // font yang dipakai semua teks
 
-int ukur(const std::string& t, int ukuran) {
+int ukur(const string& t, int ukuran) {
     return static_cast<int>(MeasureTextEx(gFont, t.c_str(), static_cast<float>(ukuran), SPASI).x);
 }
-void tulis(const std::string& t, int x, int y, int ukuran, Color c) {
+void tulis(const string& t, int x, int y, int ukuran, Color c) {
     DrawTextEx(gFont, t.c_str(), Vector2{static_cast<float>(x), static_cast<float>(y)},
                static_cast<float>(ukuran), SPASI, c);
 }
 
-struct Pesan { bool dariUser; std::string teks; };
+struct Pesan { bool dariUser; string teks; };
 
 // Bungkus teks per kata sesuai lebar piksel.
-std::vector<std::string> bungkus(const std::string& teks, int lebarMaks) {
-    std::vector<std::string> hasil;
-    std::istringstream per_baris(teks);
-    std::string baris;
-    while (std::getline(per_baris, baris)) {
-        std::istringstream kata(baris);
-        std::string w, cur;
+vector<string> bungkus(const string& teks, int lebarMaks) {
+    vector<string> hasil;
+    istringstream per_baris(teks);
+    string baris;
+    while (getline(per_baris, baris)) {
+        istringstream kata(baris);
+        string w, cur;
         while (kata >> w) {
-            std::string coba = cur.empty() ? w : cur + " " + w;
+            string coba = cur.empty() ? w : cur + " " + w;
             if (!cur.empty() && ukur(coba, FONT) > lebarMaks) {
                 hasil.push_back(cur);
                 cur = w;
@@ -61,12 +63,12 @@ int main() {
     }
 
     Agent agent;
-    agent.tambahTool(std::make_unique<Kalkulator>());
-    agent.tambahTool(std::make_unique<TodoList>());
+    agent.tambahTool(make_unique<Kalkulator>());
+    agent.tambahTool(make_unique<TodoList>());
 
-    std::vector<Pesan> chat;
+    vector<Pesan> chat;
     chat.push_back({false, "Halo bro! Ketik \"bantuan\" buat liat yang bisa gw lakuin."});
-    std::string input;
+    string input;
     float scroll = 0;          // jarak dari paling bawah (>= 0)
     bool autoBawah = true;
 
@@ -91,13 +93,13 @@ int main() {
         if (wheel != 0) { scroll += wheel * 40; autoBawah = false; }
 
         // --- hitung layout pesan ---
-        struct Blok { bool user; std::vector<std::string> baris; };
-        std::vector<Blok> blok;
+        struct Blok { bool user; vector<string> baris; };
+        vector<Blok> blok;
         int total = 0;
         for (const auto& p : chat) {
             Blok b{p.dariUser, bungkus(p.teks, MAKS_LEBAR)};
             total += LINE + static_cast<int>(b.baris.size()) * LINE + 14;   // nama + isi + jarak
-            blok.push_back(std::move(b));
+            blok.push_back(move(b));
         }
         int area = H - INPUT_H - 2 * MARGIN;
         int maxScroll = total > area ? total - area : 0;
@@ -127,7 +129,7 @@ int main() {
         EndScissorMode();
 
         DrawRectangle(0, H - INPUT_H, W, INPUT_H, PANEL);
-        std::string tampil = input;
+        string tampil = input;
         if (static_cast<int>(GetTime() * 2) % 2 == 0) tampil += "|";
         tulis(input.empty() ? "ketik pesan..." : tampil, MARGIN, H - INPUT_H + 16, FONT,
               input.empty() ? Color{130, 140, 160, 255} : PUTIH);

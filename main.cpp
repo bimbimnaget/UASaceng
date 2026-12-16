@@ -5,17 +5,19 @@
 #include "Kalkulator.h"
 #include "TodoList.h"
 
+using namespace std;
+
 int main() {
     ChatUI ui;
     Agent agent;
-    agent.tambahTool(std::make_unique<Kalkulator>());
-    agent.tambahTool(std::make_unique<TodoList>());
+    agent.tambahTool(make_unique<Kalkulator>());
+    agent.tambahTool(make_unique<TodoList>());
 
     ui.kiri(agent.modeLLM() ? "[Mode LLM lokal (Ollama): " + agent.namaModel() + "]"
                             : "[Mode offline: keyword matching]");
     ui.kiri("Halo bro! Ketik \"bantuan\" buat liat yang bisa gw lakuin, \"keluar\" buat udahan.");
 
-    std::string input;
+    string input;
     while (ui.bacaInput(input)) {
         ui.kanan(input);
         if (input == "keluar") { ui.kiri("Sip, sampai ketemu!"); break; }

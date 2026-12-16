@@ -12,13 +12,13 @@ const char* ABU   = "\x1b[36m";
 const char* RESET = "\x1b[0m";
 
 // Bungkus teks per kata supaya tiap baris <= maks karakter.
-std::vector<std::string> bungkus(const std::string& teks, size_t maks) {
-    std::vector<std::string> baris;
-    std::istringstream per_baris(teks);
-    std::string line;
-    while (std::getline(per_baris, line)) {
-        std::istringstream kata(line);
-        std::string w, cur;
+vector<string> bungkus(const string& teks, size_t maks) {
+    vector<string> baris;
+    istringstream per_baris(teks);
+    string line;
+    while (getline(per_baris, line)) {
+        istringstream kata(line);
+        string w, cur;
         while (kata >> w) {
             if (!cur.empty() && cur.size() + 1 + w.size() > maks) {
                 baris.push_back(cur);
@@ -41,28 +41,30 @@ ChatUI::ChatUI(int lebar) : lebar_(lebar) {
     if (GetConsoleMode(h, &mode)) SetConsoleMode(h, mode | 0x0004);
     SetConsoleOutputCP(65001);
 #endif
+
+using namespace std;
 }
 
-void ChatUI::kiri(const std::string& teks) const {
-    std::cout << ABU << "Jarmbud" << RESET << "\n";
+void ChatUI::kiri(const string& teks) const {
+    cout << ABU << "Jarmbud" << RESET << "\n";
     for (const auto& b : bungkus(teks, lebar_ * 2 / 3))
-        std::cout << "  " << b << "\n";
-    std::cout << "\n";
+        cout << "  " << b << "\n";
+    cout << "\n";
 }
 
-void ChatUI::kanan(const std::string& teks) const {
-    std::cout << std::string(lebar_ - 4, ' ') << HIJAU << "Aceng" << RESET << "\n";
+void ChatUI::kanan(const string& teks) const {
+    cout << string(lebar_ - 4, ' ') << HIJAU << "Aceng" << RESET << "\n";
     for (const auto& b : bungkus(teks, lebar_ * 2 / 3)) {
         int pad = lebar_ - static_cast<int>(b.size());
-        std::cout << std::string(pad > 0 ? pad : 0, ' ') << b << "\n";
+        cout << string(pad > 0 ? pad : 0, ' ') << b << "\n";
     }
-    std::cout << "\n";
+    cout << "\n";
 }
 
-bool ChatUI::bacaInput(std::string& out) const {
-    std::cout << "> " << std::flush;
-    if (!std::getline(std::cin, out)) return false;
+bool ChatUI::bacaInput(string& out) const {
+    cout << "> " << flush;
+    if (!getline(cin, out)) return false;
     // Hapus baris input mentah (1 baris ke atas) biar diganti versi rata kanan
-    std::cout << "\x1b[1A\x1b[2K\r";
+    cout << "\x1b[1A\x1b[2K\r";
     return true;
 }
