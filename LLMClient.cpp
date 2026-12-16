@@ -26,7 +26,8 @@ nlohmann::json LLMClient::generate(const std::string& systemPrompt,
     pesan.push_back({{"role", "system"}, {"content", systemPrompt}});
     for (const auto& m : messages) pesan.push_back(m);
 
-    nlohmann::json body = {{"model", model_}, {"messages", pesan}, {"stream", false}};
+    nlohmann::json body = {{"model", model_}, {"messages", pesan}, {"stream", false},
+                           {"options", {{"temperature", 0}}}};   // 0 = jawaban stabil, tool call lebih konsisten
     if (!tools.empty()) body["tools"] = tools;
 
     const std::string url = host_ + "/api/chat";
